@@ -386,3 +386,19 @@ body.menu-open{overflow:hidden;touch-action:none}
  .alumni-carousel.is-expanded .alumni-video-player{width:min(100%,260px);max-width:260px;aspect-ratio:9/16;margin-inline:auto}
  .alumni-carousel.is-expanded .alumni-card.is-expanded .alumni-expanded-head{padding-bottom:14px}
 }
+
+@media(max-width:850px){
+ .alumni-carousel{display:block}
+ .alumni-arrow{display:none!important}
+ .alumni-track{width:100%;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scroll-padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .alumni-track{scroll-behavior:auto}
+ .alumni-card,.alumni-expanded:not([hidden]){transition:none;animation:none}
+}
+
+@media(max-width:850px){
+ .alumni-carousel.is-expanded .alumni-track{justify-content:center;overflow-x:hidden;touch-action:pan-y}
+ .alumni-carousel.is-expanded .alumni-card:not(.is-expanded){display:none!important}
+ .alumni-carousel.is-expanded .alumni-card.is-expanded{display:block;flex-basis:min(78vw,350px);width:min(78vw,350px);max-width:100%;margin-inline:auto;align-self:flex-start}
+}
