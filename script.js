@@ -1,0 +1,303 @@
+// Replace this single value with the teacher's international phone number (digits only).
+const WHATSAPP_NUMBER = "REPLACE_WITH_ACTUAL_NUMBER";
+const WHATSAPP_MESSAGE = `Hello Angshuman Guha Sir, I am interested in knowing more about Tutelage tuition classes.\n\nStudent Name:\nClass:\nBoard (CBSE/ICSE):\nSubjects:\nParent/Guardian Name:\n\nPlease share the relevant details.`;
+
+const COURSES = {
+  CBSE: [
+    { className: "08", subjects: ["Mathematics"], frequency: "2 classes / week", duration: "1 hour / class" },
+    { className: "09", subjects: ["Physics", "Chemistry", "Mathematics"], frequency: "3 classes / week", duration: "1.5 hours / class" },
+    { className: "10", subjects: ["Physics", "Chemistry", "Mathematics"], frequency: "3 classes / week", duration: "1.5 hours / class" },
+    { className: "11", subjects: ["Mathematics"], frequency: "2 classes / week", duration: "1.5 hours / class", jee: true },
+    { className: "12", subjects: ["Mathematics"], frequency: "2 classes / week", duration: "1.5 hours / class", jee: true }
+  ],
+  ICSE: [
+    { className: "09", subjects: ["Mathematics"], frequency: "2 classes / week", duration: "1.5 hours / class" },
+    { className: "10", subjects: ["Mathematics"], frequency: "2 classes / week", duration: "1.5 hours / class" },
+    { className: "11", subjects: ["Mathematics"], frequency: "2 classes / week", duration: "1.5 hours / class", jee: true },
+    { className: "12", subjects: ["Mathematics"], frequency: "2 classes / week", duration: "1.5 hours / class", jee: true }
+  ]
+};
+
+const FAQS = [
+  ["Which educational boards are covered?", "Classes are available for CBSE and ICSE students. Each board is taught in a separate batch."],
+  ["Which classes are available?", "CBSE classes are available for Classes 8 to 12. ICSE classes are available for Classes 9 to 12."],
+  ["Are CBSE and ICSE students taught together?", "No. CBSE and ICSE students are taught in separate batches."],
+  ["Are different classes combined in one batch?", "No. Students from different class levels are not mixed; each class has its own batch."],
+  ["How many classes are conducted per week?", "It depends on the board and class. Please see the course cards above for the weekly frequency."],
+  ["Are regular tests conducted?", "Yes. Regular tests are conducted to monitor understanding and academic progress."],
+  ["Are mock tests available for Class 10?", "Yes. Mathematics and Science mock tests are available for Class 10 CBSE and ICSE."],
+  ["Is there JEE Main-focused Mathematics preparation?", "Yes. Mathematics for Classes 11 and 12 includes a special focus on JEE Main preparation."],
+  ["How can parents enquire about admission?", "Use any Enquire on WhatsApp button to contact Angshuman Guha Sir. Batch availability and details can be discussed directly."]
+];
+
+// Add only alumni stories with approved names, details, thumbnails and video URLs.
+// Supported videoUrl values: YouTube URL, Vimeo URL, or a self-hosted .mp4 URL.
+const ALUMNI_STORIES = [
+  { name: "Alumni story", year: "", description: "Former student story", thumbnail: "", videoUrl: "" },
+  { name: "Learning journey", year: "", description: "A moment from the Tutelage community", thumbnail: "", videoUrl: "" },
+  { name: "Student reflections", year: "", description: "Stories from former students", thumbnail: "", videoUrl: "" }
+];
+
+const WHATSAPP_CONFIGURED = /^\d+$/.test(WHATSAPP_NUMBER);
+const WHATSAPP_URL = WHATSAPP_CONFIGURED ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}` : null;
+const whatsappFallback = document.querySelector("#whatsapp-fallback");
+let revealObserver;
+document.querySelector(".development-note")?.remove();
+
+function attachWhatsAppLinks(root = document) {
+  root.querySelectorAll("[data-whatsapp]").forEach(link => {
+    if (link.dataset.whatsappReady) return;
+    link.dataset.whatsappReady = "true";
+    if (WHATSAPP_URL) {
+      link.href = WHATSAPP_URL;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    } else {
+      link.href = "#whatsapp-fallback";
+      link.setAttribute("aria-describedby", "whatsapp-fallback");
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        if (whatsappFallback) {
+          whatsappFallback.hidden = false;
+          whatsappFallback.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    }
+  });
+}
+attachWhatsAppLinks();
+
+const grid = document.querySelector("#course-grid");
+function renderCourses(board) {
+  grid.innerHTML = COURSES[board].map((course, index) => {
+    const subjectMarkup = course.subjects.map(subject => {
+      const icon = subject === "Mathematics" ? "∑" : subject === "Physics" ? "↗" : "⚗";
+      return `<span class="subject-chip subject-${subject.toLowerCase()}"><i aria-hidden="true">${icon}</i>${subject}</span>`;
+    }).join("");
+    return `<article class="course-card" style="--card-delay:${index * 60}ms"><div class="course-card-top"><span class="course-board">${board} <i>·</i> 20${course.className}</span><span class="course-class">${course.className}<small>CLASS</small></span></div><h3>Class ${Number(course.className)} <span>Programme</span></h3><div class="subject-list">${subjectMarkup}</div>${course.jee ? '<div class="jee-label">✳ &nbsp;JEE MAIN FOCUSED MATHEMATICS</div>' : '<div class="course-spacer"></div>'}<div class="course-meta"><div><span>FREQUENCY</span><strong>${course.frequency}</strong></div><div><span>DURATION</span><strong>${course.duration}</strong></div></div><a class="course-enquire" data-whatsapp href="#contact">Enquire about Class ${Number(course.className)} <span>↗</span></a></article>`;
+  }).join("");
+  grid.setAttribute("aria-labelledby", `tab-${board.toLowerCase()}`);
+  attachWhatsAppLinks(grid);
+  requestReveal(grid);
+}
+
+document.querySelectorAll(".board-tab").forEach(tab => tab.addEventListener("click", () => {
+  document.querySelectorAll(".board-tab").forEach(button => {
+    const selected = button === tab;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+  grid.classList.add("switching");
+  window.setTimeout(() => { renderCourses(tab.dataset.board); grid.classList.remove("switching"); }, 150);
+}));
+document.querySelectorAll("[data-select-board]").forEach(link => link.addEventListener("click", () => {
+  const tab = document.querySelector(`[data-board="${link.dataset.selectBoard}"]`);
+  if (tab && !tab.classList.contains("active")) tab.click();
+}));
+renderCourses("CBSE");
+
+const SHOWCASES = [
+  {
+    eyebrow: "01 / UNDERSTAND", title: "Strong foundations begin<br><span>with understanding.</span>",
+    description: "Build conceptual clarity in Mathematics, Physics and Chemistry. Learn the ideas behind each formula and grow confidence in applying them.",
+    points: ["Build strong fundamentals", "Learn concepts, not just formulas", "Mathematics, Physics & Chemistry"],
+    art: '<div class="showcase-art-bg"></div><div class="concept-sheet"><div class="sheet-label">A CONCEPT, MADE CLEAR</div><div class="sheet-equation">a² + b² <span>=</span> c²</div><div class="triangle-figure"><svg viewBox="0 0 230 180" aria-hidden="true"><path d="M26 145 197 145 113 24z" fill="#e5f1ff" stroke="#2774bd" stroke-width="3"/><path d="M173 145v-20h20" fill="none" stroke="#ff9d72" stroke-width="3"/><text x="98" y="82" fill="#1d4168" font-size="15">c</text><text x="63" y="148" fill="#1d4168" font-size="15">a</text><text x="155" y="148" fill="#1d4168" font-size="15">b</text><circle cx="113" cy="24" r="6" fill="#ffb957"/></svg></div><div class="sheet-bottom"><span>UNDERSTAND</span><span>↗</span><span>CONNECT</span></div></div><span class="art-bubble bubble-question">Why?</span><span class="art-bubble bubble-check">✓</span><span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>',
+    artClass: "concept-art", artLabel: "A geometry illustration showing a right triangle and its formula"
+  },
+  {
+    eyebrow: "02 / PRACTICE", title: "Learning through consistency<br><span>and attention.</span>",
+    description: "Regular classes, individual doubt resolution and separate learning batches help students strengthen their understanding at a steady pace.",
+    points: ["Consistent class routines", "Dedicated doubt clarification", "Separate batches by class and board"],
+    art: '<div class="showcase-art-bg attention-bg"></div><div class="attention-orbit"></div><div class="attention-card"><span class="attention-label">A QUESTION IS A GOOD START</span><div class="attention-quote">“Could you<br>explain that<br><em>one more time?</em>”</div><div class="attention-answer"><span>✓</span><b>Let’s work it through.</b></div></div><span class="art-bubble bubble-question">Ask!</span><span class="art-bubble bubble-check">✓</span><span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>',
+    artClass: "attention-art", artLabel: "An illustrated question and answer card representing personal attention"
+  },
+  {
+    eyebrow: "03 / ASSESS", title: "Preparation that builds<br><span>confidence.</span>",
+    description: "Regular tests and examination-focused mock assessments help students review concepts and understand their academic progress.",
+    points: ["Regular tests to monitor progress", "Class 10 Mathematics & Science mock tests", "Class 12 Mathematics mock tests"],
+    art: '<div class="showcase-art-bg measure-bg"></div><div class="measure-card"><div class="measure-header"><span>LEARNING CHECK-IN</span><span>✳</span></div><h4>One step<br><em>at a time.</em></h4><div class="measure-row"><span>Concepts</span><i><b style="--progress:84%"></b></i><span>✓</span></div><div class="measure-row"><span>Practice</span><i><b style="--progress:66%"></b></i><span>✓</span></div><div class="measure-row"><span>Questions</span><i><b style="--progress:95%"></b></i><span>✓</span></div><div class="measure-foot">CONSISTENCY COUNTS</div></div><span class="art-bubble bubble-question">Review</span><span class="art-bubble bubble-check">✓</span><span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>',
+    artClass: "measure-art", artLabel: "An illustrative learning check-in card with progress bars"
+  }
+];
+
+const showcasePanel = document.querySelector("#showcase-panel");
+const showcaseTabs = [...document.querySelectorAll(".showcase-tab")];
+function showShowcase(index, focus = false) {
+  const item = SHOWCASES[index];
+  showcaseTabs.forEach((tab, i) => {
+    tab.classList.toggle("is-active", i === index);
+    tab.setAttribute("aria-selected", String(i === index));
+    tab.tabIndex = i === index ? 0 : -1;
+  });
+  showcasePanel.setAttribute("aria-labelledby", `showcase-tab-${index}`);
+  showcasePanel.classList.add("is-changing");
+  window.setTimeout(() => {
+    showcasePanel.innerHTML = `<div class="showcase-copy"><p class="showcase-eyebrow">${item.eyebrow}</p><h3>${item.title}</h3><p class="showcase-description">${item.description}</p><ul class="showcase-points">${item.points.map(point => `<li><span>✓</span>${point}</li>`).join("")}</ul><a class="text-link" href="#courses">Explore class programmes <span>↗</span></a></div><div class="showcase-art ${item.artClass}" role="img" aria-label="${item.artLabel}">${item.art}</div>`;
+    showcasePanel.classList.remove("is-changing");
+  }, 160);
+  if (focus) showcaseTabs[index].focus();
+}
+showcaseTabs.forEach((tab, index) => {
+  tab.tabIndex = index === 0 ? 0 : -1;
+  tab.addEventListener("click", () => showShowcase(index));
+  tab.addEventListener("keydown", event => {
+    const directions = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    if (!(event.key in directions)) return;
+    event.preventDefault();
+    showShowcase((index + directions[event.key] + SHOWCASES.length) % SHOWCASES.length, true);
+  });
+});
+
+const alumniFeature = document.querySelector("#alumni-feature");
+const alumniThumbnails = document.querySelector("#alumni-thumbnails");
+function renderAlumniStories() {
+  const [featured, ...others] = ALUMNI_STORIES;
+  const cardMarkup = (story, index, feature = false) => {
+    const thumbStyle = story.thumbnail ? ` style="--story-image:url('${story.thumbnail}')"` : "";
+    const title = story.name || "Alumni story";
+    const description = story.description || "A former student story";
+    const thumbnail = story.thumbnail ? `<img class="story-thumbnail-image" src="${story.thumbnail}" alt="" loading="lazy" decoding="async">` : `<span class="thumbnail-art" aria-hidden="true"><i class="thumbnail-sun"></i><b>t.</b><span class="thumbnail-lines"></span><i class="thumbnail-leaf"></i></span>`;
+    return `<button class="alumni-card ${feature ? "alumni-card-featured" : ""}" type="button" data-story-index="${index}"${thumbStyle} aria-label="Play ${title}"><span class="alumni-thumbnail ${story.thumbnail ? "has-thumbnail" : ""}">${thumbnail}<span class="play-button" aria-hidden="true">▶</span>${story.thumbnail ? "" : '<span class="placeholder-label">VIDEO STORY</span>'}</span><span class="alumni-card-copy"><span class="alumni-card-name">${title}</span><span class="alumni-card-description">${description}</span>${story.year ? `<span class="alumni-card-year">${story.year}</span>` : ""}</span></button>`;
+  };
+  alumniFeature.innerHTML = cardMarkup(featured, 0, true);
+  alumniThumbnails.innerHTML = others.map((story, i) => cardMarkup(story, i + 1)).join("");
+}
+renderAlumniStories();
+
+const videoModal = document.querySelector("#video-modal");
+const videoPlayer = document.querySelector("#video-player");
+const videoTitle = document.querySelector("#video-modal-title");
+let lastVideoTrigger = null;
+function videoMarkup(url, name) {
+  const safeTitle = name.replace(/[<>"']/g, "");
+  const youtube = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (/\.mp4(?:$|[?#])/i.test(url)) return `<video controls autoplay playsinline src="${url}" aria-label="${safeTitle}"></video>`;
+  if (youtube) return `<iframe src="https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1" title="${safeTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
+  if (vimeo) return `<iframe src="https://player.vimeo.com/video/${vimeo[1]}?autoplay=1" title="${safeTitle}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  return `<div class="video-placeholder"><span>▶</span><b>This story is coming soon</b><small>Please check back soon.</small></div>`;
+}
+function openVideo(index, trigger) {
+  const story = ALUMNI_STORIES[index];
+  lastVideoTrigger = trigger;
+  videoTitle.textContent = story.name || "Alumni story";
+  videoPlayer.innerHTML = videoMarkup(story.videoUrl || "", story.name || "Alumni story");
+  const mp4 = videoPlayer.querySelector("video");
+  const frame = videoPlayer.querySelector("iframe");
+  const media = mp4 || frame;
+  if (media) {
+    const loading = document.createElement("p");
+    loading.className = "video-load-status";
+    loading.setAttribute("role", "status");
+    loading.textContent = "Loading video…";
+    videoPlayer.append(loading);
+    const clearLoading = () => loading.remove();
+    media.addEventListener(mp4 ? "canplay" : "load", clearLoading, { once: true });
+    media.addEventListener("error", () => {
+      videoPlayer.innerHTML = '<div class="video-placeholder" role="status"><b>Video unavailable</b><small>Please try again later.</small></div>';
+    }, { once: true });
+    window.setTimeout(() => {
+      if (loading.isConnected) loading.textContent = "The video is taking longer than expected to load.";
+    }, 10000);
+  }
+  videoModal.classList.add("is-open");
+  videoModal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  videoModal.querySelector(".video-close").focus();
+}
+function closeVideo() {
+  if (!videoModal.classList.contains("is-open")) return;
+  videoModal.classList.remove("is-open");
+  videoModal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+  videoPlayer.replaceChildren();
+  lastVideoTrigger?.focus();
+}
+document.querySelector("#alumni").addEventListener("click", event => {
+  const trigger = event.target.closest("[data-story-index]");
+  if (trigger) openVideo(Number(trigger.dataset.storyIndex), trigger);
+});
+videoModal.addEventListener("click", event => { if (event.target.closest("[data-close-modal]")) closeVideo(); });
+videoModal.querySelector(".video-close").addEventListener("click", closeVideo);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeVideo();
+  if (event.key === "Tab" && videoModal.classList.contains("is-open")) {
+    const focusable = [...videoModal.querySelectorAll('button:not([disabled]),iframe,video,[href],[tabindex]:not([tabindex="-1"])')];
+    const first = focusable[0], last = focusable.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  }
+});
+
+const faqList = document.querySelector("#faq-list");
+faqList.innerHTML = FAQS.map(([question, answer], index) => `<article class="faq-item"><h3><button class="faq-question" id="faq-question-${index}" aria-expanded="false" aria-controls="faq-answer-${index}"><span>${question}</span><i aria-hidden="true">+</i></button></h3><div class="faq-answer" id="faq-answer-${index}" role="region" aria-labelledby="faq-question-${index}"><div><p>${answer}</p></div></div></article>`).join("");
+faqList.addEventListener("click", event => {
+  const button = event.target.closest(".faq-question");
+  if (!button) return;
+  const isOpen = button.getAttribute("aria-expanded") === "true";
+  button.setAttribute("aria-expanded", String(!isOpen));
+  button.closest(".faq-item").classList.toggle("open", !isOpen);
+});
+
+const header = document.querySelector(".site-header");
+const menuToggle = document.querySelector(".menu-toggle");
+const navLinks = document.querySelector(".nav-links");
+const navBackdrop = document.querySelector(".nav-backdrop");
+function closeMenu(restoreFocus = false) {
+  menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open navigation");
+  navLinks.setAttribute("aria-hidden", String(window.innerWidth <= 850));
+  navLinks.classList.remove("is-open"); navBackdrop.classList.remove("is-open"); document.body.classList.remove("menu-open");
+  if (restoreFocus) menuToggle.focus();
+}
+menuToggle.addEventListener("click", () => {
+  const open = menuToggle.getAttribute("aria-expanded") !== "true";
+  menuToggle.setAttribute("aria-expanded", String(open)); menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+  navLinks.setAttribute("aria-hidden", String(!open && window.innerWidth <= 850));
+  navLinks.classList.toggle("is-open", open); navBackdrop.classList.toggle("is-open", open); document.body.classList.toggle("menu-open", open);
+});
+navLinks.setAttribute("aria-hidden", String(window.innerWidth <= 850));
+navBackdrop.addEventListener("click", () => closeMenu(true));
+navLinks.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
+document.addEventListener("keydown", event => { if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") closeMenu(true); });
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 850) closeMenu();
+  else if (menuToggle.getAttribute("aria-expanded") !== "true") navLinks.setAttribute("aria-hidden", "true");
+});
+
+const navAnchors = [...document.querySelectorAll(".nav-links a[href^='#']")];
+const navSections = [...document.querySelectorAll("main section[id]")];
+const sectionObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  navAnchors.forEach(anchor => anchor.classList.toggle("is-active", anchor.getAttribute("href") === `#${entry.target.id}`));
+}), { rootMargin: "-32% 0px -58% 0px" });
+navSections.forEach(section => sectionObserver.observe(section));
+window.addEventListener("scroll", () => header.classList.toggle("scrolled", window.scrollY > 12), { passive: true });
+
+function requestReveal(root = document) {
+  if (!revealObserver) revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("revealed");
+      if (entry.target.matches(".count-up")) animateCount(entry.target);
+      entry.target.querySelectorAll?.(".count-up").forEach(animateCount);
+      revealObserver.unobserve(entry.target);
+    }
+  }), { threshold: 0.12 });
+  root.querySelectorAll(".reveal, .course-card").forEach(element => revealObserver.observe(element));
+  root.querySelectorAll(".count-up").forEach(element => revealObserver.observe(element));
+}
+function animateCount(element) {
+  if (element.dataset.counted) return;
+  element.dataset.counted = "true";
+  const target = Number(element.dataset.count);
+  if (!Number.isFinite(target) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { element.textContent = String(target); return; }
+  const start = performance.now();
+  const duration = 750;
+  function frame(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    element.textContent = String(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+    if (progress < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+requestReveal();
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("reduced-motion");
