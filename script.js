@@ -1,5 +1,5 @@
 // Replace this single value with the teacher's international phone number (digits only).
-const WHATSAPP_NUMBER = "REPLACE_WITH_ACTUAL_NUMBER";
+const WHATSAPP_NUMBER = "9830288143";
 const WHATSAPP_MESSAGE = `Hello Angshuman Guha Sir, I am interested in knowing more about Tutelage tuition classes.\n\nStudent Name:\nClass:\nBoard (CBSE/ICSE):\nSubjects:\nParent/Guardian Name:\n\nPlease share the relevant details.`;
 
 const COURSES = {
@@ -204,10 +204,26 @@ function expandStory(index) {
   card.querySelector(".alumni-expanded").hidden = false;
   alumniCarousel.classList.add("is-expanded");
   card.querySelector("[data-story-player]").innerHTML = videoMarkup(ALUMNI_STORIES[index].videoUrl || "", ALUMNI_STORIES[index].name || "Alumni story");
-  card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  const trackBox = alumniTrack.getBoundingClientRect();
+  const cardBox = card.getBoundingClientRect();
+  const nextLeft = alumniTrack.scrollLeft + cardBox.left - trackBox.left - (alumniTrack.clientWidth - cardBox.width) / 2;
+  alumniTrack.scrollTo({ left: nextLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 renderAlumniStories();
-alumniCarousel.addEventListener("click", event => {
+let alumniSwipeStart = null;
+alumniTrack.addEventListener("touchstart", event => {
+  if (expandedStoryIndex === null || !event.touches.length) return;
+  alumniSwipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+}, { passive: true });
+alumniTrack.addEventListener("touchend", event => {
+  if (expandedStoryIndex === null || !alumniSwipeStart || !event.changedTouches.length) { alumniSwipeStart = null; return; }
+  const dx = event.changedTouches[0].clientX - alumniSwipeStart.x;
+  const dy = event.changedTouches[0].clientY - alumniSwipeStart.y;
+  alumniSwipeStart = null;
+  if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+  const step = dx < 0 ? 1 : -1;
+  expandStory((expandedStoryIndex + step + ALUMNI_STORIES.length) % ALUMNI_STORIES.length);
+}, { passive: true });alumniCarousel.addEventListener("click", event => {
   const stepButton = event.target.closest("[data-alumni-step]");
   if (stepButton) {
     const step = Number(stepButton.dataset.alumniStep);
