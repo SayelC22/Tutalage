@@ -274,3 +274,115 @@ body.menu-open{overflow:hidden;touch-action:none}
 }
 .brand-mark-image{display:block;flex:none;width:41px;height:41px;object-fit:contain;border-radius:11px}
 .brand-footer .brand-mark-image{width:41px;height:41px}
+
+/* Portrait alumni video carousel */
+.alumni-carousel{display:flex;align-items:center;gap:12px;margin-top:28px;min-width:0}
+.alumni-arrow{flex:none;width:42px;height:42px;display:grid;place-items:center;border:1px solid #dce5eb;border-radius:50%;background:#fff;color:var(--blue);font:500 28px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 5px 16px #183d5912;transition:background .2s,color .2s,transform .2s}
+.alumni-arrow:hover{background:var(--blue);color:#fff;transform:scale(1.06)}
+.alumni-track{display:flex;flex:1;gap:14px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:8px 3px 16px}
+.alumni-track::-webkit-scrollbar{display:none}
+.alumni-card{position:relative;flex:0 0 clamp(190px,23vw,260px);min-width:0;overflow:hidden;border:1px solid #e3eaf0;border-radius:14px;background:#fff;scroll-snap-align:center;box-shadow:0 8px 25px #17334b0c;transition:flex-basis .48s cubic-bezier(.22,.8,.25,1),opacity .35s,transform .35s,box-shadow .35s}
+.alumni-open{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}
+.alumni-thumbnail{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(145deg,#e8f1ff,#d8e9f8 55%,#e8f6eb)}
+.story-thumbnail-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumbnail-art{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:24px;background:#fff;box-shadow:0 10px 24px #2047671c;color:var(--blue)}
+.thumbnail-art>b{font:800 43px var(--display)}
+.thumbnail-sun{position:absolute;right:-10px;top:-12px;width:24px;height:24px;border-radius:50%;background:var(--yellow)}
+.thumbnail-lines{position:absolute;left:14px;bottom:17px;width:45px;height:3px;border-radius:4px;background:var(--green)}
+.thumbnail-leaf{position:absolute;left:22px;bottom:10px;width:25px;height:3px;border-radius:4px;background:#8cb3e1;transform:rotate(-10deg)}
+.play-button{position:absolute;display:grid;place-items:center;width:48px;height:48px;border:1px solid #ffffffb8;border-radius:50%;background:#153e68cc;color:#fff;font-size:17px;padding-left:3px;box-shadow:0 6px 20px #102e4c35;transition:transform .22s}
+.alumni-open:hover .play-button{transform:scale(1.12)}
+.placeholder-label{position:absolute;left:12px;bottom:12px;padding:6px 9px;border-radius:20px;background:#ffffffdf;color:#35556d;font-size:11px;letter-spacing:.08em;font-weight:800}
+.alumni-card-copy{display:grid;gap:6px;padding:14px}
+.alumni-card-name{font-size:16px;font-weight:800;color:var(--ink)}
+.alumni-card-description,.alumni-card-year{font-size:13px;line-height:1.5;color:var(--ink-soft)}
+.alumni-expanded{padding:12px;background:#f7faff}
+.alumni-expanded:not([hidden]){display:block;animation:alumni-reveal .32s ease both}
+.alumni-expanded-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 10px}
+.alumni-expanded-head h3{margin:0;font-size:15px;color:var(--ink)}
+.alumni-close{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#e6eef7;color:#24435f;font-size:23px;line-height:1;cursor:pointer}
+.alumni-video-player{position:relative;width:min(100%,280px);aspect-ratio:9/16;margin:0 auto;overflow:hidden;border-radius:10px;background:#10283e;box-shadow:0 8px 22px #1a344b1c}
+.alumni-video-player iframe,.alumni-video-player video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:18px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 35%,#406b94,#142e47 76%)}
+.video-placeholder>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ffffff24;font-size:18px}
+.video-placeholder b{font-size:16px}.video-placeholder small{font-size:13px;color:#d2e0ed}
+.alumni-carousel.is-expanded .alumni-card:not(.is-expanded){flex-basis:58px;opacity:.62;transform:scale(.97)}
+.alumni-carousel.is-expanded .alumni-card:not(.is-expanded) .alumni-open{overflow:hidden}
+.alumni-carousel.is-expanded .alumni-card:not(.is-expanded) .alumni-card-copy{display:none}
+.alumni-carousel.is-expanded .alumni-card:not(.is-expanded) .alumni-thumbnail{height:100%;aspect-ratio:auto;min-height:220px}
+.alumni-carousel.is-expanded .alumni-card:not(.is-expanded) .play-button,.alumni-carousel.is-expanded .alumni-card:not(.is-expanded) .placeholder-label{display:none}
+.alumni-carousel.is-expanded .alumni-card.is-expanded{flex-basis:min(42vw,360px);box-shadow:0 14px 38px #17334b22}
+.alumni-carousel.is-expanded .alumni-card.is-expanded .alumni-open{display:none}
+.alumni-note{font-size:13px;color:var(--ink-soft);margin:7px 56px 0}
+.about-sir-section{background:#f8fbff}
+.about-sir-section .teacher-quote-layout{align-items:center}
+.about-heading{margin:0 0 14px;color:var(--ink);font:800 clamp(32px,4vw,48px)/1.12 var(--display);letter-spacing:-.045em}
+.about-intro{font-size:17px;line-height:1.7;color:var(--ink-soft);margin:0 0 22px}
+@keyframes alumni-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){
+ .trust-copy .section-kicker,.alumni-heading .section-kicker,.about-sir-section .section-kicker{font-size:12px}
+ .trust-copy>p:last-child,.alumni-heading>p,.about-intro{font-size:16px;line-height:1.65}
+ .trust-fact{min-height:118px;padding:15px}
+ .trust-fact b{font-size:14px;line-height:1.35}
+ .trust-fact small{font-size:12px;line-height:1.45}
+ .trust-fact strong{font-size:clamp(28px,7vw,38px)}
+ .fact-experience strong{font-size:42px}
+ .fact-since strong{font-size:30px}
+ .fact-boards strong,.fact-tests strong{font-size:20px}
+ .alumni-heading h2{font-size:clamp(32px,8vw,42px)}
+ .alumni-card-name{font-size:16px}.alumni-card-description,.alumni-card-year{font-size:13px}
+ .alumni-note{font-size:13px}.about-heading{font-size:clamp(32px,8vw,42px)}
+}
+@media(max-width:620px){
+ .alumni-carousel{gap:7px;margin-top:18px}
+ .alumni-arrow{width:34px;height:34px;font-size:23px}
+ .alumni-track{gap:9px;padding:6px 2px 13px}
+ .alumni-card{flex-basis:min(67vw,245px);border-radius:12px}
+ .alumni-card-copy{padding:12px}
+ .alumni-thumbnail{aspect-ratio:3/4}
+ .alumni-carousel.is-expanded .alumni-card:not(.is-expanded){flex-basis:44px}
+ .alumni-carousel.is-expanded .alumni-card:not(.is-expanded) .alumni-thumbnail{min-height:200px}
+ .alumni-carousel.is-expanded .alumni-card.is-expanded{flex-basis:min(70vw,310px)}
+ .alumni-expanded{padding:9px}
+ .alumni-video-player{width:100%}
+ .alumni-note{margin:5px 42px 0;font-size:12px}
+ .trust-fact{min-height:120px;padding:14px}
+ .trust-fact b{font-size:14px!important}.trust-fact small{font-size:12px!important}
+ .about-intro{font-size:16px}
+}
+
+/* Prevent the credibility checkmark from inheriting emoji sizing on mobile. */
+.cred-icon.cred-green{flex:none;width:29px;height:29px;max-width:29px;max-height:29px;font-size:14px;line-height:1;font-family:Arial,sans-serif;font-style:normal;font-weight:700}
+@media(max-width:850px){.cred-icon.cred-green{width:25px;height:25px;max-width:25px;max-height:25px;font-size:13px}}
+.fact-decoration{display:none}
+
+
+/* Reset the old split-card grid so carousel items keep one clean portrait column. */
+.alumni-card{display:block;flex-shrink:0;align-self:stretch}
+.alumni-open{display:block;position:relative;min-width:0}
+.alumni-card:not(.is-expanded) .alumni-expanded[hidden]{display:none!important}
+.alumni-card:not(.is-expanded) .alumni-open{height:100%}
+.alumni-thumbnail{min-height:0}
+.alumni-card:not(.is-expanded) .alumni-thumbnail{aspect-ratio:3/4;height:auto}
+.alumni-card.is-expanded{height:fit-content;align-self:flex-start}
+.alumni-carousel.is-expanded .alumni-card:not(.is-expanded){height:100%}
+.alumni-carousel.is-expanded .alumni-card.is-expanded .alumni-expanded{display:block}
+@media(min-width:851px){
+ .alumni-track{align-items:stretch}
+ .alumni-carousel.is-expanded .alumni-card.is-expanded{flex-basis:min(31vw,390px)}
+ .alumni-carousel.is-expanded .alumni-card:not(.is-expanded){flex-basis:54px}
+}
+@media(max-width:850px){
+ .alumni-card{display:block}
+ .alumni-card.is-expanded{align-self:stretch}
+}
+
+/* Desktop expanded state: focus on one story instead of compressing every card. */
+@media(min-width:851px){
+ .alumni-carousel.is-expanded .alumni-track{justify-content:center;align-items:flex-start}
+ .alumni-carousel.is-expanded .alumni-card:not(.is-expanded){display:none}
+ .alumni-carousel.is-expanded .alumni-card.is-expanded{display:block;flex:0 1 430px;width:430px;max-width:100%;height:auto;align-self:flex-start;margin-inline:auto}
+ .alumni-carousel.is-expanded .alumni-card.is-expanded .alumni-expanded{padding:16px 20px 20px}
+ .alumni-carousel.is-expanded .alumni-video-player{width:min(100%,260px);max-width:260px;aspect-ratio:9/16;margin-inline:auto}
+ .alumni-carousel.is-expanded .alumni-card.is-expanded .alumni-expanded-head{padding-bottom:14px}
+}
