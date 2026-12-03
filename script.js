@@ -33,9 +33,16 @@ const FAQS = [
 // Add only alumni stories with approved names, details, thumbnails and video URLs.
 // Supported videoUrl values: YouTube URL, Vimeo URL, or a self-hosted .mp4 URL.
 const ALUMNI_STORIES = [
-  { name: "Alumni story", year: "", description: "Former student story", thumbnail: "", videoUrl: "" },
-  { name: "Learning journey", year: "", description: "A moment from the Tutelage community", thumbnail: "", videoUrl: "" },
-  { name: "Student reflections", year: "", description: "Stories from former students", thumbnail: "", videoUrl: "" }
+  { name: "Alumni video 01", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 02", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 03", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 04", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 05", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 06", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 07", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 08", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 09", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" },
+  { name: "Alumni video 10", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" }
 ];
 
 const WHATSAPP_CONFIGURED = /^\d+$/.test(WHATSAPP_NUMBER);
@@ -148,26 +155,9 @@ showcaseTabs.forEach((tab, index) => {
   });
 });
 
-const alumniFeature = document.querySelector("#alumni-feature");
-const alumniThumbnails = document.querySelector("#alumni-thumbnails");
-function renderAlumniStories() {
-  const [featured, ...others] = ALUMNI_STORIES;
-  const cardMarkup = (story, index, feature = false) => {
-    const thumbStyle = story.thumbnail ? ` style="--story-image:url('${story.thumbnail}')"` : "";
-    const title = story.name || "Alumni story";
-    const description = story.description || "A former student story";
-    const thumbnail = story.thumbnail ? `<img class="story-thumbnail-image" src="${story.thumbnail}" alt="" loading="lazy" decoding="async">` : `<span class="thumbnail-art" aria-hidden="true"><i class="thumbnail-sun"></i><b>t.</b><span class="thumbnail-lines"></span><i class="thumbnail-leaf"></i></span>`;
-    return `<button class="alumni-card ${feature ? "alumni-card-featured" : ""}" type="button" data-story-index="${index}"${thumbStyle} aria-label="Play ${title}"><span class="alumni-thumbnail ${story.thumbnail ? "has-thumbnail" : ""}">${thumbnail}<span class="play-button" aria-hidden="true">▶</span>${story.thumbnail ? "" : '<span class="placeholder-label">VIDEO STORY</span>'}</span><span class="alumni-card-copy"><span class="alumni-card-name">${title}</span><span class="alumni-card-description">${description}</span>${story.year ? `<span class="alumni-card-year">${story.year}</span>` : ""}</span></button>`;
-  };
-  alumniFeature.innerHTML = cardMarkup(featured, 0, true);
-  alumniThumbnails.innerHTML = others.map((story, i) => cardMarkup(story, i + 1)).join("");
-}
-renderAlumniStories();
-
-const videoModal = document.querySelector("#video-modal");
-const videoPlayer = document.querySelector("#video-player");
-const videoTitle = document.querySelector("#video-modal-title");
-let lastVideoTrigger = null;
+const alumniCarousel = document.querySelector("#alumni-carousel");
+const alumniTrack = document.querySelector("#alumni-track");
+let expandedStoryIndex = null;
 function videoMarkup(url, name) {
   const safeTitle = name.replace(/[<>"']/g, "");
   const youtube = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
@@ -175,60 +165,68 @@ function videoMarkup(url, name) {
   if (/\.mp4(?:$|[?#])/i.test(url)) return `<video controls autoplay playsinline src="${url}" aria-label="${safeTitle}"></video>`;
   if (youtube) return `<iframe src="https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1" title="${safeTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
   if (vimeo) return `<iframe src="https://player.vimeo.com/video/${vimeo[1]}?autoplay=1" title="${safeTitle}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
-  return `<div class="video-placeholder"><span>▶</span><b>This story is coming soon</b><small>Please check back soon.</small></div>`;
+  return `<div class="video-placeholder"><span aria-hidden="true">&#9658;</span><b>This story is coming soon</b><small>Please check back soon.</small></div>`;
 }
-function openVideo(index, trigger) {
-  const story = ALUMNI_STORIES[index];
-  lastVideoTrigger = trigger;
-  videoTitle.textContent = story.name || "Alumni story";
-  videoPlayer.innerHTML = videoMarkup(story.videoUrl || "", story.name || "Alumni story");
-  const mp4 = videoPlayer.querySelector("video");
-  const frame = videoPlayer.querySelector("iframe");
-  const media = mp4 || frame;
-  if (media) {
-    const loading = document.createElement("p");
-    loading.className = "video-load-status";
-    loading.setAttribute("role", "status");
-    loading.textContent = "Loading video…";
-    videoPlayer.append(loading);
-    const clearLoading = () => loading.remove();
-    media.addEventListener(mp4 ? "canplay" : "load", clearLoading, { once: true });
-    media.addEventListener("error", () => {
-      videoPlayer.innerHTML = '<div class="video-placeholder" role="status"><b>Video unavailable</b><small>Please try again later.</small></div>';
-    }, { once: true });
-    window.setTimeout(() => {
-      if (loading.isConnected) loading.textContent = "The video is taking longer than expected to load.";
-    }, 10000);
+function renderAlumniStories() {
+  alumniTrack.innerHTML = ALUMNI_STORIES.map((story, index) => {
+    const title = story.name || "Alumni story";
+    const description = story.description || "A former student story";
+    const thumb = story.thumbnail
+      ? `<img class="story-thumbnail-image" src="${story.thumbnail}" alt="" loading="lazy" decoding="async">`
+      : `<span class="thumbnail-art" aria-hidden="true"><i class="thumbnail-sun"></i><b>t.</b><span class="thumbnail-lines"></span><i class="thumbnail-leaf"></i></span>`;
+    return `<article class="alumni-card" data-story-card="${index}">
+      <button class="alumni-open" type="button" data-open-story="${index}" aria-expanded="false" aria-label="Expand ${title}">
+        <span class="alumni-thumbnail ${story.thumbnail ? "has-thumbnail" : ""}">${thumb}<span class="play-button" aria-hidden="true">&#9654;</span>${story.thumbnail ? "" : '<span class="placeholder-label">VIDEO STORY</span>'}</span>
+        <span class="alumni-card-copy"><span class="alumni-card-name">${title}</span><span class="alumni-card-description">${description}</span>${story.year ? `<span class="alumni-card-year">${story.year}</span>` : ""}</span>
+      </button>
+      <div class="alumni-expanded" hidden><div class="alumni-expanded-head"><h3>${title}</h3><button class="alumni-close" type="button" data-close-story aria-label="Collapse video">&times;</button></div><div class="alumni-video-player" data-story-player>${videoMarkup(story.videoUrl || "", title)}</div></div>
+    </article>`;
+  }).join("");
+}
+function collapseStory(card, restoreFocus = true) {
+  if (!card) return;
+  card.classList.remove("is-expanded");
+  card.querySelector("[data-open-story]").setAttribute("aria-expanded", "false");
+  card.querySelector(".alumni-expanded").hidden = true;
+  card.querySelector("[data-story-player]").replaceChildren();
+  expandedStoryIndex = null;
+  alumniCarousel.classList.remove("is-expanded");
+  if (restoreFocus) card.querySelector("[data-open-story]").focus();
+}
+function expandStory(index) {
+  const card = alumniTrack.querySelector(`[data-story-card="${index}"]`);
+  if (!card) return;
+  const current = alumniTrack.querySelector(".alumni-card.is-expanded");
+  if (current && current !== card) collapseStory(current, false);
+  expandedStoryIndex = index;
+  card.classList.add("is-expanded");
+  card.querySelector("[data-open-story]").setAttribute("aria-expanded", "true");
+  card.querySelector(".alumni-expanded").hidden = false;
+  alumniCarousel.classList.add("is-expanded");
+  card.querySelector("[data-story-player]").innerHTML = videoMarkup(ALUMNI_STORIES[index].videoUrl || "", ALUMNI_STORIES[index].name || "Alumni story");
+  card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+}
+renderAlumniStories();
+alumniCarousel.addEventListener("click", event => {
+  const stepButton = event.target.closest("[data-alumni-step]");
+  if (stepButton) {
+    const step = Number(stepButton.dataset.alumniStep);
+    if (expandedStoryIndex !== null) expandStory((expandedStoryIndex + step + ALUMNI_STORIES.length) % ALUMNI_STORIES.length);
+    else alumniTrack.scrollBy({ left: step * Math.max(220, alumniTrack.clientWidth * .72), behavior: "smooth" });
+    return;
   }
-  videoModal.classList.add("is-open");
-  videoModal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("modal-open");
-  videoModal.querySelector(".video-close").focus();
-}
-function closeVideo() {
-  if (!videoModal.classList.contains("is-open")) return;
-  videoModal.classList.remove("is-open");
-  videoModal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("modal-open");
-  videoPlayer.replaceChildren();
-  lastVideoTrigger?.focus();
-}
-document.querySelector("#alumni").addEventListener("click", event => {
-  const trigger = event.target.closest("[data-story-index]");
-  if (trigger) openVideo(Number(trigger.dataset.storyIndex), trigger);
+  const close = event.target.closest("[data-close-story]");
+  if (close) { collapseStory(close.closest(".alumni-card")); return; }
+  const open = event.target.closest("[data-open-story]");
+  if (open) expandStory(Number(open.dataset.openStory));
 });
-videoModal.addEventListener("click", event => { if (event.target.closest("[data-close-modal]")) closeVideo(); });
-videoModal.querySelector(".video-close").addEventListener("click", closeVideo);
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeVideo();
-  if (event.key === "Tab" && videoModal.classList.contains("is-open")) {
-    const focusable = [...videoModal.querySelectorAll('button:not([disabled]),iframe,video,[href],[tabindex]:not([tabindex="-1"])')];
-    const first = focusable[0], last = focusable.at(-1);
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  if (event.key === "Escape" && expandedStoryIndex !== null) collapseStory(alumniTrack.querySelector(".alumni-card.is-expanded"));
+  if (expandedStoryIndex !== null && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    event.preventDefault();
+    expandStory((expandedStoryIndex + (event.key === "ArrowRight" ? 1 : -1) + ALUMNI_STORIES.length) % ALUMNI_STORIES.length);
   }
 });
-
 const faqList = document.querySelector("#faq-list");
 faqList.innerHTML = FAQS.map(([question, answer], index) => `<article class="faq-item"><h3><button class="faq-question" id="faq-question-${index}" aria-expanded="false" aria-controls="faq-answer-${index}"><span>${question}</span><i aria-hidden="true">+</i></button></h3><div class="faq-answer" id="faq-answer-${index}" role="region" aria-labelledby="faq-question-${index}"><div><p>${answer}</p></div></div></article>`).join("");
 faqList.addEventListener("click", event => {
