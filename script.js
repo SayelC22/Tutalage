@@ -1,5 +1,5 @@
 // Replace this single value with the teacher's international phone number (digits only).
-const WHATSAPP_NUMBER = "9830288143";
+const WHATSAPP_NUMBER = "REPLACE_WITH_ACTUAL_NUMBER";
 const WHATSAPP_MESSAGE = `Hello Angshuman Guha Sir, I am interested in knowing more about Tutelage tuition classes.\n\nStudent Name:\nClass:\nBoard (CBSE/ICSE):\nSubjects:\nParent/Guardian Name:\n\nPlease share the relevant details.`;
 
 const COURSES = {
@@ -45,6 +45,21 @@ const ALUMNI_STORIES = [
   { name: "Alumni video 10", year: "", description: "Student experience video", thumbnail: "", videoUrl: "" }
 ];
 
+const STUDENT_ACHIEVEMENTS = Array.from({ length: 10 }, (_, index) => ({
+  id: `student-profile-${index + 1}`,
+  name: "",
+  photoUrl: "",
+  board: "",
+  className: "",
+  examinationYear: "",
+  achievementScore: "",
+  scoreType: "marks",
+  subject: "",
+  description: "",
+  testimonial: "",
+  featured: false,
+  consentToPublish: false
+}));
 const WHATSAPP_CONFIGURED = /^\d+$/.test(WHATSAPP_NUMBER);
 const WHATSAPP_URL = WHATSAPP_CONFIGURED ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}` : null;
 const whatsappFallback = document.querySelector("#whatsapp-fallback");
@@ -243,7 +258,129 @@ document.addEventListener("keydown", event => {
     expandStory((expandedStoryIndex + (event.key === "ArrowRight" ? 1 : -1) + ALUMNI_STORIES.length) % ALUMNI_STORIES.length);
   }
 });
-const faqList = document.querySelector("#faq-list");
+function escapeAchievementText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
+}
+function achievementPhotoPlaceholder() {
+  return `<div class="achievement-photo-placeholder" aria-hidden="true"><svg viewBox="0 0 160 190" focusable="false"><circle cx="80" cy="61" r="31" fill="currentColor" opacity=".58"/><path d="M25 174c3-40 25-63 55-63s52 23 55 63" fill="currentColor" opacity=".4"/><path d="M14 180h132" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".24"/></svg></div>`;
+}
+function achievementPhoto(student, variant) {
+  if (student.consentToPublish && student.photoUrl) return `<div class="achievement-photo-frame ${variant}"><img data-achievement-image src="${escapeAchievementText(student.photoUrl)}" alt="Portrait of ${escapeAchievementText(student.name || "student")}" loading="lazy" decoding="async"></div>`;
+  return `<div class="achievement-photo-frame ${variant}">${achievementPhotoPlaceholder()}</div>`;
+}
+const achievementCards = document.querySelector("#achievement-cards");
+let selectedAchievementId = null;
+function achievementDisplayName(student, index = STUDENT_ACHIEVEMENTS.indexOf(student)) {
+  return student.consentToPublish && student.name ? student.name : `Student profile ${String(index + 1).padStart(2, "0")}`;
+}
+function achievementProfileDetails(student, index) {
+  const name = achievementDisplayName(student, index);
+  const board = student.consentToPublish && student.board ? student.board : "Board details pending";
+  const className = student.consentToPublish && student.className ? `Class ${student.className}` : "Class details pending";
+  const year = student.consentToPublish && student.examinationYear ? student.examinationYear : "Examination year pending";
+  const score = student.consentToPublish && student.achievementScore ? student.achievementScore : "Details pending";
+  const scoreSuffix = student.consentToPublish && student.achievementScore ? (student.scoreType === "percentage" ? "%" : student.scoreType === "percentile" ? " percentile" : "") : "";
+  const subject = student.consentToPublish && student.subject ? student.subject : "Achievement category pending";
+  const description = student.consentToPublish && student.description ? student.description : "Approved achievement information will appear here after the student's details, portrait and publication consent are provided.";
+  const testimonial = student.consentToPublish && student.testimonial ? `<blockquote class="achievement-testimonial">&ldquo;${escapeAchievementText(student.testimonial)}&rdquo;</blockquote>` : "";
+  const boardBadge = student.consentToPublish && student.board ? student.board : "BOARD";
+  const classShort = student.consentToPublish && student.className ? `Class ${student.className}` : "Class pending";
+  const yearShort = student.consentToPublish && student.examinationYear ? student.examinationYear : "Year pending";
+  const highlight = student.consentToPublish && student.achievementScore ? `${student.achievementScore}${scoreSuffix}` : "Achievement pending";
+  const cardSubject = student.consentToPublish && student.subject ? student.subject : "Approved details to come";
+  return `<button class="achievement-card-button" type="button" data-achievement-id="${escapeAchievementText(student.id)}" aria-pressed="false" aria-expanded="false" aria-controls="achievement-detail-${index}"><span class="achievement-card-top"><span class="achievement-board">${escapeAchievementText(boardBadge)}</span><span class="achievement-select-mark" aria-hidden="true"><span></span></span></span>${achievementPhoto(student, "achievement-card-photo")}<span class="achievement-card-content"><span class="achievement-name">${escapeAchievementText(name)}</span><span class="achievement-meta">${escapeAchievementText(classShort)} <i aria-hidden="true">&middot;</i> ${escapeAchievementText(yearShort)}</span><span class="achievement-highlight">${escapeAchievementText(highlight)}</span><span class="achievement-subject">${escapeAchievementText(cardSubject)}</span></span></button><div class="achievement-inline-detail" id="achievement-detail-${index}" hidden><div class="achievement-detail-top"><div><span class="featured-achievement-badge"><i aria-hidden="true"></i>${student.consentToPublish && student.featured ? "Featured achievement" : "Student achievement"}</span><h3>${escapeAchievementText(name)}</h3><p class="achievement-detail-meta">${escapeAchievementText(board)} <i aria-hidden="true">&middot;</i> ${escapeAchievementText(className)} <i aria-hidden="true">&middot;</i> ${escapeAchievementText(year)}</p></div><button class="achievement-close" type="button" data-close-achievement aria-label="Collapse ${escapeAchievementText(name)} details">&times;</button></div><div class="achievement-detail-grid"><div class="achievement-detail-image">${achievementPhoto(student, "achievement-large-photo")}</div><div class="achievement-detail-copy"><p class="achievement-detail-label">ACHIEVEMENT</p><p class="achievement-score">${escapeAchievementText(score)}<small>${escapeAchievementText(scoreSuffix)}</small></p><h4>${escapeAchievementText(subject)}</h4><p class="achievement-description">${escapeAchievementText(description)}</p>${testimonial}</div></div></div>`;
+}
+function renderAchievementCards() {
+  achievementCards.innerHTML = STUDENT_ACHIEVEMENTS.map((student, index) => `<article class="achievement-card" role="listitem" style="--achievement-order:${index}">${achievementProfileDetails(student, index)}</article>`).join("");
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("is-visible");
+    observer.unobserve(entry.target);
+  }), { threshold: 0.1 });
+  achievementCards.querySelectorAll(".achievement-card").forEach(card => observer.observe(card));
+  achievementCards.querySelectorAll("[data-achievement-image]").forEach(image => image.addEventListener("error", () => {
+    image.closest(".achievement-photo-frame").innerHTML = achievementPhotoPlaceholder();
+  }, { once: true }));
+}
+function scrollAchievementCardIntoView(card) {
+  const trackBox = achievementCards.getBoundingClientRect();
+  const cardBox = card.getBoundingClientRect();
+  const left = achievementCards.scrollLeft + cardBox.left - trackBox.left - (achievementCards.clientWidth - cardBox.width) / 2;
+  achievementCards.scrollTo({ left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+function selectAchievement(id, { focus = false, scroll = true } = {}) {
+  const student = STUDENT_ACHIEVEMENTS.find(item => item.id === id);
+  const card = [...achievementCards.querySelectorAll(".achievement-card")].find(item => item.querySelector("[data-achievement-id]")?.dataset.achievementId === id);
+  if (!student || !card) return;
+  selectedAchievementId = id;
+  achievementCards.classList.add("has-expanded");
+  achievementCards.querySelectorAll(".achievement-card").forEach(item => {
+    const selected = item === card;
+    const button = item.querySelector("[data-achievement-id]");
+    item.classList.toggle("is-selected", selected);
+    item.classList.toggle("is-expanded", selected);
+    item.classList.toggle("is-collapsed", !selected);
+    button.setAttribute("aria-pressed", String(selected));
+    button.setAttribute("aria-expanded", String(selected));
+    item.querySelector(".achievement-inline-detail").hidden = !selected;
+  });
+  card.classList.remove("is-detail-entering");
+  void card.offsetWidth;
+  card.classList.add("is-detail-entering");
+  if (focus) card.querySelector("[data-achievement-id]").focus();
+  if (scroll) scrollAchievementCardIntoView(card);
+}
+function collapseAchievementDetails() {
+  const previousId = selectedAchievementId;
+  selectedAchievementId = null;
+  achievementCards.classList.remove("has-expanded");
+  achievementCards.querySelectorAll(".achievement-card").forEach(card => {
+    card.classList.remove("is-selected", "is-expanded", "is-collapsed", "is-detail-entering");
+    const button = card.querySelector("[data-achievement-id]");
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-expanded", "false");
+    card.querySelector(".achievement-inline-detail").hidden = true;
+  });
+  if (window.matchMedia("(max-width: 850px)").matches) achievementCards.scrollTo({ left: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  achievementCards.querySelector(`[data-achievement-id="${CSS.escape(previousId || "")}"]`)?.focus();
+}
+renderAchievementCards();
+achievementCards.addEventListener("click", event => {
+  const close = event.target.closest("[data-close-achievement]");
+  if (close) { collapseAchievementDetails(); return; }
+  const cardButton = event.target.closest("[data-achievement-id]");
+  if (cardButton) selectAchievement(cardButton.dataset.achievementId);
+});
+achievementCards.addEventListener("keydown", event => {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  const current = STUDENT_ACHIEVEMENTS.findIndex(item => item.id === selectedAchievementId);
+  let next = current;
+  if (event.key === "ArrowLeft") next = (current - 1 + STUDENT_ACHIEVEMENTS.length) % STUDENT_ACHIEVEMENTS.length;
+  if (event.key === "ArrowRight") next = (current + 1) % STUDENT_ACHIEVEMENTS.length;
+  if (event.key === "Home") next = 0;
+  if (event.key === "End") next = STUDENT_ACHIEVEMENTS.length - 1;
+  if (next === current && selectedAchievementId !== null) return;
+  event.preventDefault();
+  selectAchievement(STUDENT_ACHIEVEMENTS[next].id, { focus: true });
+});
+let achievementSwipeStart = null;
+achievementCards.addEventListener("touchstart", event => {
+  if (selectedAchievementId === null || !event.touches.length || !window.matchMedia("(max-width: 850px)").matches) return;
+  achievementSwipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+}, { passive: true });
+achievementCards.addEventListener("touchend", event => {
+  if (selectedAchievementId === null || !achievementSwipeStart || !event.changedTouches.length) { achievementSwipeStart = null; return; }
+  const dx = event.changedTouches[0].clientX - achievementSwipeStart.x;
+  const dy = event.changedTouches[0].clientY - achievementSwipeStart.y;
+  achievementSwipeStart = null;
+  if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+  const index = STUDENT_ACHIEVEMENTS.findIndex(item => item.id === selectedAchievementId);
+  selectAchievement(STUDENT_ACHIEVEMENTS[(index + (dx < 0 ? 1 : -1) + STUDENT_ACHIEVEMENTS.length) % STUDENT_ACHIEVEMENTS.length].id);
+}, { passive: true });
+achievementCards.addEventListener("keydown", event => {
+  if (event.key === "Escape" && selectedAchievementId !== null) collapseAchievementDetails();
+});
+selectAchievement(STUDENT_ACHIEVEMENTS[0].id, { scroll: false });const faqList = document.querySelector("#faq-list");
 faqList.innerHTML = FAQS.map(([question, answer], index) => `<article class="faq-item"><h3><button class="faq-question" id="faq-question-${index}" aria-expanded="false" aria-controls="faq-answer-${index}"><span>${question}</span><i aria-hidden="true">+</i></button></h3><div class="faq-answer" id="faq-answer-${index}" role="region" aria-labelledby="faq-question-${index}"><div><p>${answer}</p></div></div></article>`).join("");
 faqList.addEventListener("click", event => {
   const button = event.target.closest(".faq-question");
